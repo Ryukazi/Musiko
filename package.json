@@ -1,0 +1,16 @@
+{
+  "name": "music-api",
+  "version": "1.0.0",
+  "description": "YouTube to MP3 API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Denish",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1",
+    "yt-dlp-exec": "^1.0.2"
+  }
+}
