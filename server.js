@@ -1,37 +1,50 @@
-const express = require("express");
-const ytdlp = require("yt-dlp-exec");
-const path = require("path");
-const fs = require("fs");
+// server.js
+import express from "express";
+import ytdlp from "yt-dlp-exec";
+import path from "path";
+import fs from "fs";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.get("/", (req, res) => {
-    res.send("Music API is running 🚀");
+  res.json({ status: "Musiko API is running 🚀" });
 });
 
 app.get("/download", async (req, res) => {
-    const url = req.query.url;
-    if (!url) return res.json({ error: "Provide ?url=YouTubeLink" });
+  const url = req.query.url;
+  if (!url) return res.status(400).json({ error: "No URL provided" });
 
-    try {
-        const output = "song.mp3";
+  const outputFile = path.join(process.cwd(), "song.mp3");
 
-        await ytdlp(url, {
-            extractAudio: true,
-            audioFormat: "mp3",
-            output: output
-        });
+  try {
+    await ytdlp(url, {
+      extractAudio: true,
+      audioFormat: "mp3",
+      output: outputFile,
+      addHeader: [
+        "user-agent:com.google.android.youtube/17.31.35 (Linux; U; Android 11)"
+      ],
+      extractorArgs: { "youtube": { "player_client": "android" } },
+      noCheckCertificates: true,
+      quiet: true
+    });
 
-        res.download(path.resolve(output), () => {
-            fs.unlinkSync(output);
-        });
-
-    } catch (err) {
-        res.json({ error: "Download failed", details: err.message });
-    }
+    // Send file
+    res.download(outputFile, (err) => {
+      // Delete after sending
+      if (fs.existsSync(outputFile)) fs.unlinkSync(outputFile);
+      if (err) console.error(err);
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      error: "Download failed",
+      details: err.message
+    });
+  }
 });
 
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+  console.log(`Musiko API running on port ${PORT}`);
 });
